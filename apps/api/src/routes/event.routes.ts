@@ -3,7 +3,7 @@ import mongoose from 'mongoose';
 import { z } from 'zod';
 import { authenticate } from '../middleware/authenticate.js';
 import { loadOrganizationMembership, requireOrganizationPermission } from '../middleware/organization-access.js';
-import { Event, EVENT_STATUSES, EVENT_TYPES, type } from '../models/event.model.js';
+import { Event, EVENT_STATUSES, EVENT_TYPES } from '../models/event.model.js';
 import { Venue } from '../models/venue.model.js';
 import { Facility } from '../models/facility.model.js';
 import { recordAuditEvent } from '../services/audit.service.js';
@@ -14,7 +14,7 @@ export const eventRouter = Router();
 eventRouter.use(authenticate);
 
 const codeSchema = z.string().trim().min(2).max(32).regex(/^[a-zA-Z0-9][a-zA-Z0-9_-]*$/);
-const eventInputSchema = z.object({
+const eventFieldsSchema = z.object({
   venueId: z.string().regex(/^[a-f0-9]{24}$/i),
   facilityId: z.string().regex(/^[a-f0-9]{24}$/i).nullable().optional(),
   name: z.string().trim().min(3).max(160),
@@ -25,12 +25,15 @@ const eventInputSchema = z.object({
   endAt: z.string().datetime({ offset: true }),
   timezone: z.string().trim().min(1).max(80).optional(),
   expectedAttendance: z.number().int().min(0).max(1_000_000).default(0),
-}).strict().superRefine((value, context) => {
+}).strict();
+const eventInputSchema = eventFieldsSchema.superRefine((value, context) => {
   if (new Date(value.startAt).getTime() >= new Date(value.endAt).getTime()) {
     context.addIssue({ code: z.ZodIssueCode.custom, path: ['endAt'], message: 'Event end must be later than event start.' });
   }
 });
-const updateEventSchema = eventInputSchema.partial().refine(value => Object.keys(value).length > 0, { message: 'At least one event field must be supplied.' });
+const updateEventSchema = eventFieldsSchema.partial().refine(value => Object.keys(value).length > 0, { message: 'At least one event field must be supplied.' }).superRefine((value, context) => {
+  if (value.startAt && value.endAt && new Date(value.startAt).getTime() >= new Date(value.endAt).getTime()) context.addIssue({ code: z.ZodIssueCode.custom, path: ['endAt'], message: 'Event end must be later than event start.' });
+});
 const statusSchema = z.object({
   status: z.enum(EVENT_STATUSES),
   reason: z.string().trim().max(500).optional(),
@@ -106,7 +109,10 @@ eventRouter.get('/:organizationId/events', loadOrganizationMembership, requireOr
   const filter: Record<string, unknown> = { organizationId: request.organization!.id };
   if (status) filter.status = status;
   if (venueId) filter.venueId = venueId;
-  if (from || to) filter.startAt = { ...(from ? { $gte: new Date(from) } : {}), ...(to ? { $lte: new Date(to) } : {}) };
+  if (from || to) {
+    filter.startAt = { ...(to ? { $lt: new Date(to) } : {}) };
+    filter.endAt = { ...(from ? { $gt: new Date(from) } : {}) };
+  }
   if (search) filter.$or = [{ name: { $regex: search.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), $options: 'i' } }, { code: { $regex: search.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), $options: 'i' } }];
   const [events, total] = await Promise.all([
     Event.find(filter).sort({ [sort]: order === 'asc' ? 1 : -1, _id: 1 }).skip((page - 1) * limit).limit(limit)
@@ -155,7 +161,7 @@ eventRouter.patch('/:organizationId/events/:eventId', loadOrganizationMembership
   if (!['draft', 'planned'].includes(event.status)) throw new HttpError(409, 'EVENT_LOCKED', 'Event details cannot be changed after confirmation. Use an approved rescheduling workflow in a future milestone.');
   const venueId = parsed.data.venueId ?? String(event.venueId);
   const venue = await findVenue(organizationId, venueId);
-  const facilityId = parsed.data.facilityId !== undefined ? parsed.data.facilityId : String(event.facilityId ?? '');
+  const facilityId = parsed.data.venueId && parsed.data.venueId !== String(event.venueId) && parsed.data.facilityId === undefined ? null : parsed.data.facilityId !== undefined ? parsed.data.facilityId : String(event.facilityId ?? '');
   const facility = await findFacility(organizationId, venueId, facilityId || null);
   const startAt = parsed.data.startAt ? new Date(parsed.data.startAt) : event.startAt;
   const endAt = parsed.data.endAt ? new Date(parsed.data.endAt) : event.endAt;
