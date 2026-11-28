@@ -18,3 +18,23 @@ Copy `.env.example` to `.env` at `apps/api/.env`. MongoDB must be reachable befo
 - `GET /api/v1/health/ready`
 
 This milestone provides the application foundation only; domain APIs are introduced in later milestones.
+
+
+## Identity and organization API
+
+Milestone 2 adds:
+- POST /api/v1/auth/register
+- POST /api/v1/auth/login
+- POST /api/v1/auth/refresh
+- POST /api/v1/auth/logout
+- GET /api/v1/auth/me
+- POST /api/v1/organizations
+- GET /api/v1/organizations
+- GET /api/v1/organizations/:organizationId
+- GET /api/v1/organizations/:organizationId/members
+- PATCH /api/v1/organizations/:organizationId/members/:membershipId/role
+- PATCH /api/v1/organizations/:organizationId/members/:membershipId/status
+
+Authentication returns a short-lived access token in the response body and sets a rotating refresh token in an HttpOnly cookie. Keep access tokens in memory in the web client. Do not store either token in localStorage or log them. Organization routes require a bearer access token and a database-backed active membership.
+
+See ../../docs/AUTHENTICATION.md for the session lifecycle, initial role permissions, and current security limitations. See ../../docs/MILESTONE_2.md for acceptance criteria and explicit out-of-scope features.
