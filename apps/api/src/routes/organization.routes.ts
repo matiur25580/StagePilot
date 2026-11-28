@@ -5,6 +5,7 @@ import { authenticate } from '../middleware/authenticate.js';
 import { loadOrganizationMembership, requireOrganizationPermission } from '../middleware/organization-access.js';
 import { Membership, type OrganizationRole } from '../models/membership.model.js';
 import { Organization } from '../models/organization.model.js';
+import { recordAuditEvent } from '../services/audit.service.js';
 import { asyncHandler } from '../utils/async-handler.js';
 import { HttpError } from '../utils/http-error.js';
 
@@ -18,6 +19,10 @@ const createOrganizationSchema = z.object({
 const roleSchema = z.object({ role: z.enum(['admin', 'operations_manager', 'member', 'viewer']) });
 const statusSchema = z.object({ status: z.enum(['active', 'suspended']) });
 
+function isDuplicateKeyError(error: unknown): boolean {
+  return typeof error === 'object' && error !== null && 'code' in error && error.code === 11000;
+}
+
 function slugify(value: string): string {
   return value.toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 80);
 }
@@ -29,8 +34,26 @@ organizationRouter.post('/', asyncHandler(async (request, response) => {
   const slug = parsed.data.slug ?? slugify(parsed.data.name);
   if (!slug) throw new HttpError(400, 'INVALID_SLUG', 'A valid organization name is required.');
 
-  const organization = await Organization.create({ name: parsed.data.name, slug, createdBy: userId });
-  await Membership.create({ organizationId: organization._id, userId, role: 'owner', status: 'active' });
+  let organization;
+  try {
+    organization = await Organization.create({ name: parsed.data.name, slug, createdBy: userId });
+    await Membership.create({ organizationId: organization._id, userId, role: 'owner', status: 'active' });
+    await recordAuditEvent({
+      organizationId: String(organization._id),
+      actorUserId: userId,
+      action: 'organization.created',
+      targetType: 'organization',
+      targetId: String(organization._id),
+      metadata: { slug: organization.slug },
+    });
+  } catch (error) {
+    if (organization) {
+      await Membership.deleteMany({ organizationId: organization._id, userId });
+      await Organization.deleteOne({ _id: organization._id });
+    }
+    if (isDuplicateKeyError(error)) throw new HttpError(409, 'ORGANIZATION_SLUG_TAKEN', 'That organization slug is already in use.');
+    throw error;
+  }
   response.status(201).json({
     success: true,
     data: { organization: { id: String(organization._id), name: organization.name, slug: organization.slug, role: 'owner' } },
@@ -79,8 +102,17 @@ organizationRouter.patch('/:organizationId/members/:membershipId/role', loadOrga
   const target = await Membership.findOne({ _id: request.params.membershipId, organizationId: request.organization!.id });
   if (!target) throw new HttpError(404, 'MEMBERSHIP_NOT_FOUND', 'The membership was not found.');
   if (target.role === 'owner') throw new HttpError(409, 'OWNER_ROLE_PROTECTED', 'Ownership transfer is not part of this endpoint.');
+  const previousRole = target.role;
   target.role = parsed.data.role as OrganizationRole;
   await target.save();
+  await recordAuditEvent({
+    organizationId: request.organization!.id,
+    actorUserId: request.auth!.userId,
+    action: 'membership.role_changed',
+    targetType: 'membership',
+    targetId: String(target._id),
+    metadata: { previousRole, newRole: target.role },
+  });
   response.status(200).json({ success: true, data: { membership: { id: String(target._id), role: target.role, status: target.status } } });
 }));
 
@@ -93,7 +125,16 @@ organizationRouter.patch('/:organizationId/members/:membershipId/status', loadOr
   if (!target) throw new HttpError(404, 'MEMBERSHIP_NOT_FOUND', 'The membership was not found.');
   if (target.role === 'owner') throw new HttpError(409, 'OWNER_STATUS_PROTECTED', 'The organization owner cannot be suspended.');
   if (String(target.userId) === request.auth!.userId) throw new HttpError(409, 'SELF_STATUS_CHANGE', 'You cannot change your own membership status.');
+  const previousStatus = target.status;
   target.status = parsed.data.status;
   await target.save();
+  await recordAuditEvent({
+    organizationId: request.organization!.id,
+    actorUserId: request.auth!.userId,
+    action: 'membership.status_changed',
+    targetType: 'membership',
+    targetId: String(target._id),
+    metadata: { previousStatus, newStatus: target.status },
+  });
   response.status(200).json({ success: true, data: { membership: { id: String(target._id), role: target.role, status: target.status } } });
 }));
