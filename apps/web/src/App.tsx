@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react';
+import VenueManagement from './components/VenueManagement';
 import {
   Activity,
   Building2,
@@ -228,6 +229,7 @@ function App() {
             </div>
             <button className="primary-button compact" type="submit" disabled={loading}>{loading ? 'Creating…' : 'Create organization'}</button>
           </form>
+          {selectedOrganization && accessToken && <VenueManagement organizationId={selectedOrganization.id} organizationName={selectedOrganization.name} accessToken={accessToken} canWrite={['owner', 'admin', 'operations_manager'].includes(selectedOrganization.role)} />}
           <div className="capability-grid">
             {capabilities.map(({ icon: Icon, title, description }) => (
               <article className="capability" key={title}><span className="capability-icon"><Icon size={20} /></span><h3>{title}</h3><p>{description}</p><span className="planned">Planned capability</span></article>
