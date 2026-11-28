@@ -59,7 +59,7 @@ function duplicateKey(error: unknown): boolean {
 }
 
 function escapeRegex(value: string): string {
-  return value.replace(/[.*+?^${}()|[\\]\\\\]/g, '\\return value.replace(/[.*+?^${}()|[\\]\\\\]/g, '\\\\$&');');
+  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
 function validateObjectId(value: string, label: string): void {
