@@ -4,7 +4,7 @@
 
 StagePilot is a multi-tenant operations platform for event production companies, convention centers, stadium operators, exhibition organizers, and large-scale event teams. Its goal is to connect venue planning, event production, technical resources, workforce, vendors, live operations, and incident workflows in one auditable workspace.
 
-> **Project status:** Milestone 1 — Enterprise Foundation. This repository is an evolving portfolio engineering project. Domain capabilities are planned and will only be described as implemented after their API/UI behavior, tests, and documentation are complete.
+> **Project status:** Milestones 1–2 are implemented on stacked feature branches (PRs #1 and #2 remain open); Milestone 3 — Venue & Facility Registry is being delivered on a branch stacked on M2. This is an evolving portfolio engineering project. Capabilities are described as implemented only after their API/UI behavior, tests, and documentation are complete.
 
 ## Product vision
 
