@@ -1,5 +1,5 @@
 import type { NextFunction, Request, Response } from 'express';
-import { AuthRequest } from '../auth/auth.middleware.js';
+import type { AuthRequest } from '../auth/auth.middleware.js';
 import { Membership } from '../models/Membership.js';
 import { Organization } from '../models/Organization.js';
 
