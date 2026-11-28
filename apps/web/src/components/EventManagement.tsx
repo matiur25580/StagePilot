@@ -13,7 +13,6 @@ type EventRecord = {
 type Envelope<T> = { success: boolean; data?: T; error?: { message?: string } };
 type Props = { organizationId: string; accessToken: string; canWrite: boolean };
 const API_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:4000';
-const statuses: EventStatus[] = ['draft', 'planned', 'confirmed', 'in_progress', 'completed', 'cancelled'];
 const transitions: Record<EventStatus, EventStatus[]> = {
   draft: ['planned', 'cancelled'], planned: ['draft', 'confirmed', 'cancelled'],
   confirmed: ['in_progress', 'cancelled'], in_progress: ['completed', 'cancelled'],
