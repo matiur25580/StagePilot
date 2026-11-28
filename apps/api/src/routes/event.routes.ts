@@ -145,19 +145,19 @@ eventRouter.post('/:organizationId/events', loadOrganizationMembership, requireO
 }));
 
 eventRouter.get('/:organizationId/events/:eventId', loadOrganizationMembership, requireOrganizationPermission('operations:read'), asyncHandler(async (request, response) => {
-  validateObjectId(routeParam(request.params.eventId), 'event');
-  const event = await Event.findOne({ _id: request.params.eventId, organizationId: request.organization!.id })
+  validateObjectId(routeParam(routeParam(request.params.eventId)), 'event');
+  const event = await Event.findOne({ _id: routeParam(request.params.eventId), organizationId: request.organization!.id })
     .populate('venueId', 'name code timezone').populate('facilityId', 'name code type capacity').lean();
   if (!event) throw new HttpError(404, 'EVENT_NOT_FOUND', 'The event was not found.');
   response.status(200).json({ success: true, data: { event } });
 }));
 
 eventRouter.patch('/:organizationId/events/:eventId', loadOrganizationMembership, requireOrganizationPermission('operations:write'), asyncHandler(async (request, response) => {
-  validateObjectId(routeParam(request.params.eventId), 'event');
+  validateObjectId(routeParam(routeParam(request.params.eventId)), 'event');
   const parsed = updateEventSchema.safeParse(request.body);
   if (!parsed.success) throw new HttpError(400, 'VALIDATION_ERROR', 'Event update is invalid.');
   const organizationId = request.organization!.id;
-  const event = await Event.findOne({ _id: request.params.eventId, organizationId });
+  const event = await Event.findOne({ _id: routeParam(request.params.eventId), organizationId });
   if (!event) throw new HttpError(404, 'EVENT_NOT_FOUND', 'The event was not found.');
   if (!['draft', 'planned'].includes(event.status)) throw new HttpError(409, 'EVENT_LOCKED', 'Event details cannot be changed after confirmation. Use an approved rescheduling workflow in a future milestone.');
   const venueId = parsed.data.venueId ?? String(event.venueId);
@@ -179,11 +179,11 @@ eventRouter.patch('/:organizationId/events/:eventId', loadOrganizationMembership
 }));
 
 eventRouter.patch('/:organizationId/events/:eventId/status', loadOrganizationMembership, requireOrganizationPermission('operations:write'), asyncHandler(async (request, response) => {
-  validateObjectId(routeParam(request.params.eventId), 'event');
+  validateObjectId(routeParam(routeParam(request.params.eventId)), 'event');
   const parsed = statusSchema.safeParse(request.body);
   if (!parsed.success) throw new HttpError(400, 'VALIDATION_ERROR', 'A valid target event status is required.');
   const organizationId = request.organization!.id;
-  const event = await Event.findOne({ _id: request.params.eventId, organizationId });
+  const event = await Event.findOne({ _id: routeParam(request.params.eventId), organizationId });
   if (!event) throw new HttpError(404, 'EVENT_NOT_FOUND', 'The event was not found.');
   if (!allowedTransitions[event.status]?.includes(parsed.data.status)) throw new HttpError(409, 'INVALID_EVENT_TRANSITION', `An event cannot move from ${event.status} to ${parsed.data.status}.`);
   if (activeScheduleStatuses.includes(parsed.data.status)) {
