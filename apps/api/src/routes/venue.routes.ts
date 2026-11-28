@@ -36,7 +36,7 @@ const facilitySchema = z.object({
   code: codeSchema,
   type: z.enum(FACILITY_TYPES),
   description: z.string().trim().max(1000).optional(),
-  parentFacilityId: z.string().regex(/^[a-f\\d]{24}$/i).nullable().optional(),
+  parentFacilityId: z.string().regex(/^[a-f0-9]{24}$/i).nullable().optional(),
   floorLabel: z.string().trim().max(40).optional(),
   capacity: z.number().int().min(1).max(1_000_000).nullable().optional(),
   areaSqM: z.number().min(0.1).max(10_000_000).nullable().optional(),
@@ -96,6 +96,30 @@ async function validateParent(input: {
     status: 'active',
   });
   if (!parent) throw new HttpError(400, 'INVALID_PARENT_FACILITY', 'The parent facility must be active and belong to this venue.');
+  if (input.currentFacilityId) {
+    let ancestor = parent;
+    const visited = new Set<string>();
+    while (ancestor) {
+      const ancestorId = String(ancestor._id);
+      if (ancestorId === input.currentFacilityId) {
+        throw new HttpError(400, 'INVALID_FACILITY_HIERARCHY', 'A facility cannot be moved beneath one of its descendants.');
+      }
+      if (visited.has(ancestorId)) {
+        throw new HttpError(409, 'FACILITY_HIERARCHY_CORRUPT', 'The existing facility hierarchy contains a cycle.');
+      }
+      visited.add(ancestorId);
+      if (!ancestor.parentFacilityId) break;
+      const nextAncestor = await Facility.findOne({
+        _id: ancestor.parentFacilityId,
+        organizationId: input.organizationId,
+        venueId: input.venueId,
+      });
+      if (!nextAncestor) {
+        throw new HttpError(409, 'FACILITY_HIERARCHY_CORRUPT', 'The existing facility hierarchy contains a missing parent.');
+      }
+      ancestor = nextAncestor;
+    }
+  }
   const allowedChildren: Record<string, FacilityType[]> = {
     building: ['hall', 'room'],
     hall: ['room', 'zone', 'stage'],
