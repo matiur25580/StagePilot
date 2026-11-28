@@ -4,7 +4,7 @@
 
 StagePilot is a multi-tenant operations platform for event production companies, convention centers, stadium operators, exhibition organizers, and large-scale event teams. Its goal is to connect venue planning, event production, technical resources, workforce, vendors, live operations, and incident workflows in one auditable workspace.
 
-> **Project status:** Milestones 1–2 are implemented on stacked feature branches (PRs #1 and #2 remain open); Milestone 3 — Venue & Facility Registry is being delivered on a branch stacked on M2. This is an evolving portfolio engineering project. Capabilities are described as implemented only after their API/UI behavior, tests, and documentation are complete.
+> **Project status:** Milestone 1 is integrated on main. Milestones 2 and 3 are implemented on their dependency-ordered feature branches (PRs #2 and #3 were merged into their respective parent branches, not into main). Milestone 4 — Event Portfolio & Scheduling is being implemented on a branch stacked on M3. This is an evolving portfolio engineering project; a feature is integrated only after the complete dependency chain is reviewed and merged.
 
 ## Product vision
 
@@ -100,9 +100,14 @@ npm run format:check
 6. AI outputs, when introduced, are advisory, explainable, and subject to qualified human review.
 7. Use synthetic/demo data only. Do not commit real attendee, workforce, vendor, customer, or venue-security information.
 
-## Roadmap
+## Delivered and in-progress milestones
 
-See [docs/ROADMAP.md](docs/ROADMAP.md) for milestone sequencing and acceptance principles. Architecture decisions are documented in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), with baseline security requirements in [docs/SECURITY.md](docs/SECURITY.md).
+- M1: Enterprise foundation — integrated on main.
+- M2: Identity, organizations, memberships and RBAC — implemented on stacked branch.
+- M3: Tenant-scoped venue and facility registry — implemented on stacked branch.
+- M4: Event portfolio, venue/facility scheduling, lifecycle transitions and audit history — in progress.
+
+See [docs/MILESTONE_3.md](docs/MILESTONE_3.md), [docs/MILESTONE_4.md](docs/MILESTONE_4.md), and [docs/ROADMAP.md](docs/ROADMAP.md) for milestone sequencing and acceptance principles. Architecture decisions are documented in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), with baseline security requirements in [docs/SECURITY.md](docs/SECURITY.md).
 
 ## Scope disclaimer
 
