@@ -1,6 +1,8 @@
 import type { ErrorRequestHandler } from 'express';
 
 export const errorHandler: ErrorRequestHandler = (error: unknown, _request, response, _next) => {
+  void _next;
+
   const statusCode =
     typeof error === 'object' &&
     error !== null &&
