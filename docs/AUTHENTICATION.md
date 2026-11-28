@@ -52,3 +52,7 @@ Production startup rejects the development-only signing secret values and requir
 ## Security limitations still to address
 
 This milestone does not yet include email verification, password reset, invitation delivery, MFA, SSO/SAML/OIDC, SCIM, ownership transfer, or a full audit-event subsystem. Before production use, add CSRF protections appropriate to the deployment topology, trusted-proxy configuration for rate limiting, transactional consistency for organization creation, and automated integration tests against a replica-set MongoDB test environment.
+
+## Automated integration coverage
+
+The API integration suite starts an ephemeral MongoDB instance and verifies that refresh-token rotation stores only token hashes, a reused revoked token revokes the active family, logout revokes the family, normalized email login works, and organization access is denied across tenants or for suspended memberships. Run it with `npm test` from the repository root; the first run may download the MongoDB test binary.
