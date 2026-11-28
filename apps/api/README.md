@@ -38,3 +38,7 @@ Milestone 2 adds:
 Authentication returns a short-lived access token in the response body and sets a rotating refresh token in an HttpOnly cookie. Keep access tokens in memory in the web client. Do not store either token in localStorage or log them. Organization routes require a bearer access token and a database-backed active membership.
 
 See ../../docs/AUTHENTICATION.md for the session lifecycle, initial role permissions, and current security limitations. See ../../docs/MILESTONE_2.md for acceptance criteria and explicit out-of-scope features.
+
+## Integration tests
+
+The API test suite includes MongoDB-backed integration coverage using an ephemeral `mongodb-memory-server` instance. The first test run may download a MongoDB binary. Coverage includes refresh-token rotation and reuse-family revocation, logout revocation, normalized-email login, and organization tenant isolation including suspended memberships.
