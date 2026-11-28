@@ -36,8 +36,7 @@ after(async () => {
 });
 
 beforeEach(async () => {
-  await mongoose.connection.dropDatabase();
-  await Promise.all([User.init(), RefreshSession.init(), Organization.init(), Membership.init()]);
+  await Promise.all([User.deleteMany({}), RefreshSession.deleteMany({}), Organization.deleteMany({}), Membership.deleteMany({})]);
 });
 
 test('refresh rotation persists only hashes and reuse revokes the complete token family', async () => {
