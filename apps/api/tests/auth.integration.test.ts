@@ -26,9 +26,10 @@ before(async () => {
 });
 
 after(async () => {
-  if (server) {
+  const activeServer = server;
+  if (activeServer) {
     await new Promise<void>((resolve, reject) => {
-      server!.close((error) => (error ? reject(error) : resolve()));
+      activeServer.close((error) => (error ? reject(error) : resolve()));
     });
   }
   await mongoose.disconnect();
