@@ -23,10 +23,13 @@ before(async () => {
   mongo = await MongoMemoryServer.create();
   await mongoose.connect(mongo.getUri());
   await Promise.all([User.init(), RefreshSession.init(), Organization.init(), Membership.init()]);
-  await new Promise<void>((resolve) => {
-    server = app.listen(0, resolve);
+  server = app.listen(0);
+  const activeServer = server;
+  await new Promise<void>((resolve, reject) => {
+    activeServer.once('error', reject);
+    activeServer.once('listening', resolve);
   });
-  const address = server.address();
+  const address = activeServer.address();
   assert.ok(address && typeof address !== 'string');
   apiOrigin = `http://127.0.0.1:${address.port}`;
 });
