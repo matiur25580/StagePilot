@@ -43,11 +43,19 @@ export async function register(input: { email: string; displayName: string; pass
     throw new HttpError(409, 'EMAIL_ALREADY_REGISTERED', 'An account with this email already exists.');
   }
 
-  const user = await User.create({
-    email,
-    displayName: input.displayName.trim(),
-    passwordHash: await hashPassword(input.password),
-  });
+  let user;
+  try {
+    user = await User.create({
+      email,
+      displayName: input.displayName.trim(),
+      passwordHash: await hashPassword(input.password),
+    });
+  } catch (error) {
+    if (typeof error === 'object' && error !== null && 'code' in error && error.code === 11000) {
+      throw new HttpError(409, 'EMAIL_ALREADY_REGISTERED', 'An account with this email already exists.');
+    }
+    throw error;
+  }
   return issueSession(user);
 }
 
