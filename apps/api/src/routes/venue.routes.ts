@@ -178,14 +178,14 @@ venueRouter.post('/:organizationId/venues', loadOrganizationMembership, requireO
 }));
 
 venueRouter.get('/:organizationId/venues/:venueId', loadOrganizationMembership, requireOrganizationPermission('operations:read'), asyncHandler(async (request, response) => {
-  const venue = await findVenue(request.organization!.id, request.params.venueId);
+  const venue = await findVenue(request.organization!.id, String(request.params.venueId));
   response.status(200).json({ success: true, data: { venue } });
 }));
 
 venueRouter.patch('/:organizationId/venues/:venueId', loadOrganizationMembership, requireOrganizationPermission('operations:write'), asyncHandler(async (request, response) => {
   const parsed = updateVenueSchema.safeParse(request.body);
   if (!parsed.success) throw new HttpError(400, 'VALIDATION_ERROR', 'Venue updates are invalid.');
-  const venue = await findVenue(request.organization!.id, request.params.venueId);
+  const venue = await findVenue(request.organization!.id, String(request.params.venueId));
   Object.assign(venue, parsed.data, { updatedBy: request.auth!.userId });
   try {
     await venue.save();
@@ -205,7 +205,7 @@ venueRouter.patch('/:organizationId/venues/:venueId', loadOrganizationMembership
 }));
 
 venueRouter.delete('/:organizationId/venues/:venueId', loadOrganizationMembership, requireOrganizationPermission('operations:write'), asyncHandler(async (request, response) => {
-  const venue = await findVenue(request.organization!.id, request.params.venueId);
+  const venue = await findVenue(request.organization!.id, String(request.params.venueId));
   const activeFacilities = await Facility.countDocuments({ organizationId: request.organization!.id, venueId: venue._id, status: 'active' });
   if (activeFacilities > 0) throw new HttpError(409, 'VENUE_HAS_ACTIVE_FACILITIES', 'Deactivate all active facilities before deactivating this venue.');
   if (venue.status !== 'inactive') {
@@ -225,7 +225,7 @@ venueRouter.delete('/:organizationId/venues/:venueId', loadOrganizationMembershi
 }));
 
 venueRouter.get('/:organizationId/venues/:venueId/facilities', loadOrganizationMembership, requireOrganizationPermission('operations:read'), asyncHandler(async (request, response) => {
-  const venue = await findVenue(request.organization!.id, request.params.venueId);
+  const venue = await findVenue(request.organization!.id, String(request.params.venueId));
   const parsed = facilityListSchema.safeParse(request.query);
   if (!parsed.success) throw new HttpError(400, 'VALIDATION_ERROR', 'Facility filters are invalid.');
   const { page, limit, search, status, sort, order, type } = parsed.data;
@@ -243,7 +243,7 @@ venueRouter.get('/:organizationId/venues/:venueId/facilities', loadOrganizationM
 venueRouter.post('/:organizationId/venues/:venueId/facilities', loadOrganizationMembership, requireOrganizationPermission('operations:write'), asyncHandler(async (request, response) => {
   const parsed = facilitySchema.safeParse(request.body);
   if (!parsed.success) throw new HttpError(400, 'VALIDATION_ERROR', 'Facility details are invalid.');
-  const venue = await findVenue(request.organization!.id, request.params.venueId);
+  const venue = await findVenue(request.organization!.id, String(request.params.venueId));
   if (venue.status !== 'active') throw new HttpError(409, 'VENUE_INACTIVE', 'Facilities cannot be added to an inactive venue.');
   await validateParent({
     organizationId: request.organization!.id,
@@ -276,9 +276,9 @@ venueRouter.post('/:organizationId/venues/:venueId/facilities', loadOrganization
 }));
 
 venueRouter.get('/:organizationId/venues/:venueId/facilities/:facilityId', loadOrganizationMembership, requireOrganizationPermission('operations:read'), asyncHandler(async (request, response) => {
-  const venue = await findVenue(request.organization!.id, request.params.venueId);
-  validateObjectId(request.params.facilityId, 'facility');
-  const facility = await Facility.findOne({ _id: request.params.facilityId, organizationId: request.organization!.id, venueId: venue._id });
+  const venue = await findVenue(request.organization!.id, String(request.params.venueId));
+  validateObjectId(String(request.params.facilityId), 'facility');
+  const facility = await Facility.findOne({ _id: String(request.params.facilityId), organizationId: request.organization!.id, venueId: venue._id });
   if (!facility) throw new HttpError(404, 'FACILITY_NOT_FOUND', 'The facility was not found.');
   response.status(200).json({ success: true, data: { facility } });
 }));
@@ -286,9 +286,9 @@ venueRouter.get('/:organizationId/venues/:venueId/facilities/:facilityId', loadO
 venueRouter.patch('/:organizationId/venues/:venueId/facilities/:facilityId', loadOrganizationMembership, requireOrganizationPermission('operations:write'), asyncHandler(async (request, response) => {
   const parsed = updateFacilitySchema.safeParse(request.body);
   if (!parsed.success) throw new HttpError(400, 'VALIDATION_ERROR', 'Facility updates are invalid.');
-  const venue = await findVenue(request.organization!.id, request.params.venueId);
-  validateObjectId(request.params.facilityId, 'facility');
-  const facility = await Facility.findOne({ _id: request.params.facilityId, organizationId: request.organization!.id, venueId: venue._id });
+  const venue = await findVenue(request.organization!.id, String(request.params.venueId));
+  validateObjectId(String(request.params.facilityId), 'facility');
+  const facility = await Facility.findOne({ _id: String(request.params.facilityId), organizationId: request.organization!.id, venueId: venue._id });
   if (!facility) throw new HttpError(404, 'FACILITY_NOT_FOUND', 'The facility was not found.');
   const nextType = parsed.data.type ?? facility.type;
   const nextParentId = parsed.data.parentFacilityId === undefined ? String(facility.parentFacilityId ?? '') || null : parsed.data.parentFacilityId;
@@ -328,9 +328,9 @@ venueRouter.patch('/:organizationId/venues/:venueId/facilities/:facilityId', loa
 }));
 
 venueRouter.delete('/:organizationId/venues/:venueId/facilities/:facilityId', loadOrganizationMembership, requireOrganizationPermission('operations:write'), asyncHandler(async (request, response) => {
-  const venue = await findVenue(request.organization!.id, request.params.venueId);
-  validateObjectId(request.params.facilityId, 'facility');
-  const facility = await Facility.findOne({ _id: request.params.facilityId, organizationId: request.organization!.id, venueId: venue._id });
+  const venue = await findVenue(request.organization!.id, String(request.params.venueId));
+  validateObjectId(String(request.params.facilityId), 'facility');
+  const facility = await Facility.findOne({ _id: String(request.params.facilityId), organizationId: request.organization!.id, venueId: venue._id });
   if (!facility) throw new HttpError(404, 'FACILITY_NOT_FOUND', 'The facility was not found.');
   const activeChildren = await Facility.countDocuments({ organizationId: request.organization!.id, venueId: venue._id, parentFacilityId: facility._id, status: 'active' });
   if (activeChildren > 0) throw new HttpError(409, 'FACILITY_HAS_ACTIVE_CHILDREN', 'Deactivate child facilities before deactivating this facility.');
