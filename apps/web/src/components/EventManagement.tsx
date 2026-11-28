@@ -38,7 +38,7 @@ export default function EventManagement({ organizationId, accessToken, canWrite 
   const [events, setEvents] = useState<EventRecord[]>([]);
   const [form, setForm] = useState({
     venueId: '', facilityId: '', name: '', code: '', type: 'conference', description: '',
-    startAt: localDateTime(), endAt: '', timezone: 'Asia/Kolkata', expectedAttendance: '0',
+    startAt: localDateTime(), endAt: '', timezone: '', expectedAttendance: '0',
   });
   const [busy, setBusy] = useState(false);
   const [loading, setLoading] = useState(false);
