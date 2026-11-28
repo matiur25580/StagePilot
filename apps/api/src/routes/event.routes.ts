@@ -63,6 +63,7 @@ const allowedTransitions: Record<string, string[]> = {
 function duplicateKey(error: unknown): boolean {
   return typeof error === 'object' && error !== null && 'code' in error && error.code === 11000;
 }
+function routeParam(value: string | string[] | undefined): string { return typeof value === 'string' ? value : ''; }
 function validateObjectId(value: string, label: string) {
   if (!mongoose.isValidObjectId(value)) throw new HttpError(400, `INVALID_${label.toUpperCase()}_ID`, `The ${label} identifier is invalid.`);
 }
@@ -144,7 +145,7 @@ eventRouter.post('/:organizationId/events', loadOrganizationMembership, requireO
 }));
 
 eventRouter.get('/:organizationId/events/:eventId', loadOrganizationMembership, requireOrganizationPermission('operations:read'), asyncHandler(async (request, response) => {
-  validateObjectId(request.params.eventId, 'event');
+  validateObjectId(routeParam(request.params.eventId), 'event');
   const event = await Event.findOne({ _id: request.params.eventId, organizationId: request.organization!.id })
     .populate('venueId', 'name code timezone').populate('facilityId', 'name code type capacity').lean();
   if (!event) throw new HttpError(404, 'EVENT_NOT_FOUND', 'The event was not found.');
@@ -152,7 +153,7 @@ eventRouter.get('/:organizationId/events/:eventId', loadOrganizationMembership, 
 }));
 
 eventRouter.patch('/:organizationId/events/:eventId', loadOrganizationMembership, requireOrganizationPermission('operations:write'), asyncHandler(async (request, response) => {
-  validateObjectId(request.params.eventId, 'event');
+  validateObjectId(routeParam(request.params.eventId), 'event');
   const parsed = updateEventSchema.safeParse(request.body);
   if (!parsed.success) throw new HttpError(400, 'VALIDATION_ERROR', 'Event update is invalid.');
   const organizationId = request.organization!.id;
@@ -178,7 +179,7 @@ eventRouter.patch('/:organizationId/events/:eventId', loadOrganizationMembership
 }));
 
 eventRouter.patch('/:organizationId/events/:eventId/status', loadOrganizationMembership, requireOrganizationPermission('operations:write'), asyncHandler(async (request, response) => {
-  validateObjectId(request.params.eventId, 'event');
+  validateObjectId(routeParam(request.params.eventId), 'event');
   const parsed = statusSchema.safeParse(request.body);
   if (!parsed.success) throw new HttpError(400, 'VALIDATION_ERROR', 'A valid target event status is required.');
   const organizationId = request.organization!.id;
