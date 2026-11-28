@@ -223,3 +223,47 @@ test('duplicate venue codes and invalid facility capacities return safe validati
   assert.equal(invalidCapacity.response.status, 400);
   assert.equal(invalidCapacity.body.error?.code, 'VALIDATION_ERROR');
 });
+
+
+test('facility parents are valid ObjectIds scoped to the same venue and tenant', async () => {
+  const owner = await createTenant('facility-parent-owner@example.test');
+  const root = `/organizations/${owner.organization.id}/venues`;
+  const firstVenueResponse = await request(root, owner.account.accessToken, {
+    method: 'POST',
+    body: { name: 'Primary Venue', code: 'PRIMARY' },
+  });
+  const secondVenueResponse = await request(root, owner.account.accessToken, {
+    method: 'POST',
+    body: { name: 'Secondary Venue', code: 'SECONDARY' },
+  });
+  assert.equal(firstVenueResponse.response.status, 201);
+  assert.equal(secondVenueResponse.response.status, 201);
+  const firstVenueId = String((firstVenueResponse.body.data?.venue as { _id: string })._id);
+  const secondVenueId = String((secondVenueResponse.body.data?.venue as { _id: string })._id);
+
+  const buildingResponse = await request(`${root}/${firstVenueId}/facilities`, owner.account.accessToken, {
+    method: 'POST',
+    body: { name: 'Primary Building', code: 'PRIMARY-BLDG', type: 'building', capacity: 120 },
+  });
+  assert.equal(buildingResponse.response.status, 201);
+  const buildingId = String((buildingResponse.body.data?.facility as { _id: string })._id);
+  assert.match(buildingId, /^[a-f0-9]{24}$/i);
+
+  const validChild = await request(`${root}/${firstVenueId}/facilities`, owner.account.accessToken, {
+    method: 'POST',
+    body: { name: 'Primary Hall', code: 'PRIMARY-HALL', type: 'hall', parentFacilityId: buildingId, capacity: 90 },
+  });
+  assert.equal(validChild.response.status, 201);
+
+  const foreignVenueParent = await request(`${root}/${secondVenueId}/facilities`, owner.account.accessToken, {
+    method: 'POST',
+    body: { name: 'Misplaced Hall', code: 'MISPLACED-HALL', type: 'hall', parentFacilityId: buildingId },
+  });
+  assert.equal(foreignVenueParent.response.status, 400);
+  assert.equal(foreignVenueParent.body.error?.code, 'INVALID_PARENT_FACILITY');
+
+  const outsider = await createTenant('facility-parent-outsider@example.test');
+  const childId = String((validChild.body.data?.facility as { _id: string })._id);
+  const crossTenantRead = await request(`${root}/${firstVenueId}/facilities/${childId}`, outsider.account.accessToken);
+  assert.equal(crossTenantRead.response.status, 404);
+});
