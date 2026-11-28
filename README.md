@@ -4,7 +4,7 @@
 
 StagePilot is a multi-tenant operations platform for event production companies, convention centers, stadium operators, exhibition organizers, and large-scale event teams. Its goal is to connect venue planning, event production, technical resources, workforce, vendors, live operations, and incident workflows in one auditable workspace.
 
-> **Project status:** Milestone 1 — Enterprise Foundation. This repository is an evolving portfolio engineering project. Domain capabilities are planned and will only be described as implemented after their API/UI behavior, tests, and documentation are complete.
+ > **Project status:** Milestone 2 — Enterprise identity and multi-tenancy is being added on a feature branch. Event, venue and crew domain workflows remain planned. This repository is an evolving portfolio engineering project. Domain capabilities are planned and will only be described as implemented after their API/UI behavior, tests, and documentation are complete.
 
 ## Product vision
 
@@ -24,6 +24,20 @@ Large events depend on many interconnected teams and resources. StagePilot is de
 - Incident, safety inspection, and corrective-action workflows
 - Event budgets, expenditure, and performance reporting
 - Explainable advisory operational intelligence
+
+## Implemented milestones
+
+### Milestone 1 — Enterprise foundation
+- React + TypeScript + Vite web shell and Express + TypeScript API.
+- MongoDB connection lifecycle, validated configuration, Helmet, CORS, bounded request parsing and health endpoint.
+- Docker Compose, ESLint, Prettier and GitHub Actions CI.
+
+### Milestone 2 — Enterprise identity and multi-tenancy (in progress)
+- bcrypt password hashing, short-lived access JWTs and rotating opaque refresh sessions in HttpOnly cookies.
+- Organization provisioning, active membership checks and organization-scoped role policies.
+- Server-verified tenant context; client organization IDs are membership selectors, never authorization claims.
+- Login, registration, refresh, logout, profile and organization-selection UI/API.
+- Audit events for identity and organization changes.
 
 ## Technology
 
