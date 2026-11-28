@@ -59,7 +59,7 @@ authRouter.post('/register', registerLimiter, async (request, response, next) =>
     await audit('auth.register', userId, request, String(organization._id));
     response.status(201).json({ success: true, data: { accessToken: accessToken({ id: userId, email }), user: { id: userId, email, fullName: user.fullName }, organizations: [{ id: String(organization._id), name: organization.name, slug: organization.slug, role: 'owner' }] } });
   } catch (error) {
-    if (userId) await Promise.all([Membership.deleteMany({ userId }), Organization.deleteMany({ createdBy: userId }), User.deleteOne({ _id: userId })]).catch(() => undefined);
+    if (userId) await Promise.all([RefreshSession.deleteMany({ userId }), Membership.deleteMany({ userId }), Organization.deleteMany({ createdBy: userId }), User.deleteOne({ _id: userId })]).catch(() => undefined);
     next(error);
   }
 });
