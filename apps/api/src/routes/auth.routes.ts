@@ -1,11 +1,12 @@
-import { Router } from 'express';
+import { Router, type Response } from 'express';
 import { rateLimit } from 'express-rate-limit';
 import { z } from 'zod';
 import { env } from '../config/env.js';
 import { authenticate } from '../middleware/authenticate.js';
+import { User } from '../models/user.model.js';
+import { REFRESH_COOKIE_NAME, login, logout, refreshSession, register } from '../services/auth.service.js';
 import { asyncHandler } from '../utils/async-handler.js';
 import { HttpError } from '../utils/http-error.js';
-import { REFRESH_COOKIE_NAME, login, logout, refreshSession, register } from '../services/auth.service.js';
 
 export const authRouter = Router();
 
@@ -32,14 +33,14 @@ const cookieOptions = {
   path: '/api/v1/auth',
 };
 
-function setRefreshCookie(response: Parameters<Parameters<typeof authRouter.post>[1]>[1], token: string) {
+function setRefreshCookie(response: Response, token: string): void {
   response.cookie(REFRESH_COOKIE_NAME, token, {
     ...cookieOptions,
     maxAge: env.REFRESH_TOKEN_TTL_DAYS * 24 * 60 * 60 * 1000,
   });
 }
 
-function clearRefreshCookie(response: Parameters<Parameters<typeof authRouter.post>[1]>[1]) {
+function clearRefreshCookie(response: Response): void {
   response.clearCookie(REFRESH_COOKIE_NAME, cookieOptions);
 }
 
@@ -72,7 +73,6 @@ authRouter.post('/logout', asyncHandler(async (request, response) => {
 }));
 
 authRouter.get('/me', authenticate, asyncHandler(async (request, response) => {
-  const { User } = await import('../models/user.model.js');
   const user = await User.findById(request.auth?.userId).select('_id email displayName');
   if (!user) throw new HttpError(401, 'UNAUTHENTICATED', 'The account is unavailable.');
   response.status(200).json({ success: true, data: { user: { id: String(user._id), email: user.email, displayName: user.displayName } } });
