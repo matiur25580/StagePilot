@@ -116,7 +116,7 @@ export default function VenueManagement({ organizationId, organizationName, acce
         body: JSON.stringify({
           name: venueName,
           code: venueCode,
-          address: { city: venueCity, countryCode: venueCountry.toUpperCase() },
+          address: { city: venueCity, ...(venueCountry ? { countryCode: venueCountry.toUpperCase() } : {}) },
         }),
       });
       setVenueName('');
