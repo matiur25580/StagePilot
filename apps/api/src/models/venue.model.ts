@@ -7,7 +7,7 @@ const venueAddressSchema = new Schema(
     city: { type: String, trim: true, maxlength: 100, default: '' },
     region: { type: String, trim: true, maxlength: 100, default: '' },
     postalCode: { type: String, trim: true, maxlength: 24, default: '' },
-    countryCode: { type: String, trim: true, uppercase: true, minlength: 2, maxlength: 2, default: '' },
+    countryCode: { type: String, trim: true, uppercase: true, minlength: 2, maxlength: 2, default: undefined },
   },
   { _id: false },
 );
