@@ -102,3 +102,30 @@ test('tenant boundaries and read-only membership roles are enforced', async () =
   const denied = await request(`/organizations/${viewer.organization.id}/events`, viewer.account.accessToken, { method: 'POST', body: eventInput(String(viewerVenue._id), String(viewerFacility._id), 'VIEWER-EVENT') });
   assert.equal(denied.response.status, 403);
 });
+
+test('partial event schedule updates preserve a valid event window', async () => {
+  const { account, organization } = await createTenant('event-partial-window@example.test');
+  const { venue, facility } = await createVenueAndFacility(String(organization._id), account.user.id);
+  const created = await request(`/organizations/${organization.id}/events`, account.accessToken, {
+    method: 'POST',
+    body: eventInput(String(venue._id), String(facility._id), 'PARTIAL-WINDOW'),
+  });
+  assert.equal(created.response.status, 201);
+  const eventId = String((created.body.data?.event as { _id: string })._id);
+
+  const invalidStart = await request(`/organizations/${organization.id}/events/${eventId}`, account.accessToken, {
+    method: 'PATCH',
+    body: { startAt: '2027-01-10T19:00:00.000Z' },
+  });
+  assert.equal(invalidStart.response.status, 400);
+  assert.equal(invalidStart.body.error?.code, 'INVALID_EVENT_WINDOW');
+
+  const validStart = await request(`/organizations/${organization.id}/events/${eventId}`, account.accessToken, {
+    method: 'PATCH',
+    body: { startAt: '2027-01-10T09:00:00.000Z' },
+  });
+  assert.equal(validStart.response.status, 200);
+  const event = validStart.body.data?.event as { startAt: string; endAt: string };
+  assert.equal(new Date(event.startAt).toISOString(), '2027-01-10T09:00:00.000Z');
+  assert.equal(new Date(event.endAt).toISOString(), '2027-01-10T18:00:00.000Z');
+});
