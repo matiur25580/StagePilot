@@ -45,7 +45,7 @@ async function request(path: string, token: string, options: { method?: string; 
     },
     ...(options.body ? { body: JSON.stringify(options.body) } : {}),
   });
-  return { response, body: (await response.json()) as { success: boolean; data?: Record<string, any>; error?: { code: string } } };
+  return { response, body: (await response.json()) as { success: boolean; data?: Record<string, unknown>; error?: { code: string } } };
 }
 
 before(async () => {
