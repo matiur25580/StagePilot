@@ -3,7 +3,7 @@ import mongoose from 'mongoose';
 import { z } from 'zod';
 import { authenticate } from '../middleware/authenticate.js';
 import { loadOrganizationMembership, requireOrganizationPermission } from '../middleware/organization-access.js';
-import { Membership, ORGANIZATION_ROLES, type OrganizationRole } from '../models/membership.model.js';
+import { Membership, type OrganizationRole } from '../models/membership.model.js';
 import { Organization } from '../models/organization.model.js';
 import { asyncHandler } from '../utils/async-handler.js';
 import { HttpError } from '../utils/http-error.js';
@@ -15,7 +15,7 @@ const createOrganizationSchema = z.object({
   name: z.string().trim().min(2).max(120),
   slug: z.string().trim().toLowerCase().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/).max(80).optional(),
 });
-const roleSchema = z.object({ role: z.enum(ORGANIZATION_ROLES) });
+const roleSchema = z.object({ role: z.enum(['admin', 'operations_manager', 'member', 'viewer']) });
 const statusSchema = z.object({ status: z.enum(['active', 'suspended']) });
 
 function slugify(value: string): string {
