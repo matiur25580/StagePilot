@@ -258,3 +258,253 @@ footer span:first-child {
     flex-direction: column;
   }
 }
+
+
+.auth-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(320px, 0.8fr);
+  align-items: center;
+  gap: 54px;
+  min-height: 660px;
+  padding: 52px 0 72px;
+}
+
+.auth-layout .hero {
+  padding: 32px 0;
+}
+
+.auth-card {
+  padding: 34px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: rgba(17, 29, 46, 0.86);
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.18);
+}
+
+.auth-card h2 {
+  margin-top: 13px;
+  font-size: 26px;
+}
+
+.muted,
+.switch-mode {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.auth-card form,
+.organization-form {
+  display: grid;
+  gap: 16px;
+  margin-top: 26px;
+}
+
+.auth-card label,
+.organization-form label,
+.organization-panel label {
+  display: grid;
+  gap: 8px;
+  color: #c8d3e2;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+input,
+select {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 13px;
+  border: 1px solid rgba(168, 190, 220, 0.2);
+  border-radius: 9px;
+  outline: none;
+  color: #eef3fb;
+  background: #0c1727;
+  font: inherit;
+  font-size: 13px;
+}
+
+input:focus,
+select:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(101, 216, 189, 0.1);
+}
+
+.primary-button {
+  min-height: 46px;
+  border: 0;
+  border-radius: 9px;
+  color: #08231d;
+  background: var(--accent);
+  font: 700 13px 'DM Sans', sans-serif;
+  cursor: pointer;
+}
+
+.primary-button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.primary-button.compact {
+  width: fit-content;
+  min-width: 190px;
+  padding: 0 20px;
+}
+
+.switch-mode {
+  margin: 22px 0 0;
+}
+
+.switch-mode button {
+  padding: 0;
+  border: 0;
+  color: var(--accent);
+  background: transparent;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.alert {
+  margin: 18px 0 0;
+  padding: 11px 13px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font-size: 12px;
+}
+
+.alert.error {
+  border-color: rgba(255, 130, 130, 0.3);
+  color: #ffaaaa;
+  background: rgba(150, 40, 40, 0.12);
+}
+
+.alert.success {
+  border-color: rgba(101, 216, 189, 0.25);
+  color: var(--accent);
+  background: rgba(101, 216, 189, 0.08);
+}
+
+.account-bar {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.user-chip {
+  color: #d7e0ec;
+  font-size: 12px;
+}
+
+.icon-button {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  color: #d7e0ec;
+  background: transparent;
+  cursor: pointer;
+}
+
+.organization-panel,
+.organization-form,
+.empty-state {
+  margin: 22px 0;
+  padding: 22px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.025);
+}
+
+.organization-panel {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.organization-panel > div:first-child {
+  width: min(100%, 360px);
+}
+
+.organization-summary {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  color: var(--accent);
+}
+
+.organization-summary div {
+  display: grid;
+  gap: 4px;
+}
+
+.organization-summary strong {
+  color: #eef3fb;
+  font-size: 14px;
+}
+
+.organization-summary span {
+  color: var(--muted);
+  font-size: 11px;
+  text-transform: capitalize;
+}
+
+.organization-form h3,
+.empty-state h3 {
+  margin: 0;
+  font: 700 16px Manrope, sans-serif;
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+.empty-state {
+  text-align: center;
+  color: var(--muted);
+}
+
+.empty-state svg {
+  color: var(--accent);
+}
+
+.empty-state p {
+  font-size: 12px;
+}
+
+@media (max-width: 850px) {
+  .auth-layout {
+    grid-template-columns: 1fr;
+    gap: 22px;
+    padding-top: 30px;
+  }
+
+  .auth-layout .hero {
+    padding: 28px 0;
+  }
+}
+
+@media (max-width: 560px) {
+  .auth-card {
+    padding: 24px 20px;
+  }
+
+  .account-bar .environment {
+    display: none;
+  }
+
+  .organization-panel,
+  .form-row {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+
+  .organization-panel > div:first-child {
+    width: 100%;
+  }
+}
