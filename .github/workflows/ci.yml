@@ -12,6 +12,8 @@ jobs:
   quality:
     name: Quality checks
     runs-on: ubuntu-latest
+    env:
+      JWT_ACCESS_SECRET: stagepilot-ci-only-secret-do-not-use-in-production-123456
     steps:
       - name: Checkout
         uses: actions/checkout@v4
