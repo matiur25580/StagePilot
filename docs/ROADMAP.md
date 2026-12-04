@@ -6,9 +6,9 @@ StagePilot is delivered as dependency-ordered, reviewable milestones. A mileston
 
 | Milestone | Scope | Current branch / status |
 | --- | --- | --- |
-| M1 | Enterprise foundation: MERN TypeScript monorepo, API/web shells, configuration, CI, Docker, baseline security | Implemented on feat/milestone-1-enterprise-foundation; PR #1 open |
-| M2 | Identity, organizations, memberships, database-backed RBAC, refresh rotation, tenant boundary | Implemented on feat/milestone-2-enterprise-identity; PR #2 open and stacked on M1 |
-| M3 | Tenant-scoped venue and facility registry, capacity validation, audit events, management UI | Implemented on feat/milestone-3-venue-facility-registry; stacked on M2 and awaiting CI/review |
+| M1 | Enterprise foundation: MERN TypeScript monorepo, API/web shells, configuration, CI, Docker, baseline security | Integrated on main |
+| M2 | Identity, organizations, memberships, database-backed RBAC, refresh rotation, tenant boundary | Integrated on main |
+| M3 | Tenant-scoped venue and facility registry, capacity validation, audit events, management UI | Integrated on main |
 | M4 | Event portfolio, event scheduling, milestones, dependencies, and event lifecycle | Planned; depends on M3 |
 | M5 | Production plans, run-of-show, technical resources, and equipment allocation | Planned; depends on M4 |
 | M6 | Workforce, crew scheduling, shift coordination, and vendor operations | Planned; depends on M5 |
