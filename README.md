@@ -205,7 +205,7 @@ Registry list endpoints support bounded pagination, search, status filters, allo
 | M1 | Enterprise foundation, API/web, MongoDB, Docker, CI | Integrated on main |
 | M2 | Identity, organizations, membership, RBAC, refresh rotation | Integrated on main |
 | M3 | Venue/facility registry, hierarchy, capacity validation, audit | Integrated on main |
-| M4 | Event portfolio, scheduling, lifecycle | Open draft PR #5 |
+| M4 | Event portfolio, scheduling, lifecycle | Mainline integration PR pending |
 | M5 | Production plans, run of show, milestones and dependencies | Planned |
 | M6 | Equipment registry, allocation and maintenance | Planned |
 | M7 | Workforce, crew scheduling and shift coordination | Planned |
